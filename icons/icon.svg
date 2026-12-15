@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#000000"/>
+  <rect x="24" y="24" width="464" height="464" fill="none" stroke="#242427" stroke-width="4"/>
+  <!-- Corner viewfinder brackets -->
+  <path d="M96 156 V96 H156 M356 96 H416 V156 M96 356 V416 H156 M416 356 V416 H356" fill="none" stroke="#F4F4F5" stroke-width="10" stroke-linecap="square"/>
+  <!-- Center crosshair -->
+  <line x1="256" y1="196" x2="256" y2="232" stroke="#71717A" stroke-width="4"/>
+  <line x1="256" y1="280" x2="256" y2="316" stroke="#71717A" stroke-width="4"/>
+  <line x1="196" y1="256" x2="232" y2="256" stroke="#71717A" stroke-width="4"/>
+  <line x1="280" y1="256" x2="316" y2="256" stroke="#71717A" stroke-width="4"/>
+  <!-- Safety orange aperture ring & index -->
+  <circle cx="256" cy="256" r="24" fill="none" stroke="#FF5500" stroke-width="8"/>
+  <circle cx="256" cy="256" r="5" fill="#F4F4F5"/>
+</svg>

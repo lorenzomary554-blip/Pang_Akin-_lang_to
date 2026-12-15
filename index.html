@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>PoseFrame Pro</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP HARDWARE HUD -->
+    <header id="topHud" class="top-hud" aria-label="Camera Controls">
+      <button id="aspectBtn" class="hud-btn hud-mono" type="button" aria-label="Cycle Aspect Ratio">
+        <span class="hud-dot" aria-hidden="true"></span>
+        <span id="aspectLabel">4:3</span>
+      </button>
+
+      <button id="levelBtn" class="hud-btn hud-mono is-active" type="button" aria-label="Toggle Horizon Level">
+        <span class="level-pip" id="levelPip" aria-hidden="true"></span>
+        <span id="levelReadout">0.0°</span>
+      </button>
+
+      <button id="torchBtn" class="hud-btn" type="button" aria-label="Toggle Torch">
+        <svg class="hud-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          <path d="M9 1L4 9H8L7 15L12 7H8L9 1Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="miter"/>
+        </svg>
+        <span id="torchLabel">OFF</span>
+      </button>
+
+      <button id="timerBtn" class="hud-btn hud-mono" type="button" aria-label="Cycle Shutter Timer">
+        <svg class="hud-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          <circle cx="8" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.25"/>
+          <path d="M8 9V6M6 2H10" fill="none" stroke="currentColor" stroke-width="1.25"/>
+        </svg>
+        <span id="timerLabel">OFF</span>
+      </button>
+
+      <button id="cueToggleBtn" class="hud-btn is-active" type="button" aria-label="Toggle Director Cue">
+        <span>CUE</span>
+      </button>
+    </header>
+
+    <!-- LIVE VIEWFINDER STAGE (>=85% OF VIEWPORT) -->
+    <main id="viewfinderStage" class="viewfinder-stage">
+      <!-- Live Camera Video Stream -->
+      <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+      <!-- Fallback Calibration Feed Canvas (used only when hardware camera is unavailable) -->
+      <canvas id="fallbackCanvas" class="camera-video is-hidden" aria-hidden="true"></canvas>
+
+      <!-- Aspect-Ratio Letterbox Frame -->
+      <div id="aspectFrame" class="aspect-frame ratio-4-3">
+        <!-- Corner Viewfinder Brackets -->
+        <span class="vf-bracket vf-tl" aria-hidden="true"></span>
+        <span class="vf-bracket vf-tr" aria-hidden="true"></span>
+        <span class="vf-bracket vf-bl" aria-hidden="true"></span>
+        <span class="vf-bracket vf-br" aria-hidden="true"></span>
+
+        <!-- Interactive Pose / Scenery / Ghost Overlay Layer -->
+        <div id="overlayViewport" class="overlay-viewport" aria-label="Composition Overlay">
+          <div id="overlayTransform" class="overlay-transform">
+            <div id="svgOverlayHost" class="svg-overlay-host"></div>
+            <img id="ghostImage" class="ghost-image is-hidden" alt="Ghost reference overlay" draggable="false">
+          </div>
+        </div>
+
+        <!-- Razor-Thin Center Crosshair & Live Spirit Level -->
+        <div id="horizonLevel" class="horizon-level" aria-hidden="true">
+          <div class="crosshair-tick-h left"></div>
+          <div class="crosshair-tick-h right"></div>
+          <div class="crosshair-tick-v top"></div>
+          <div class="crosshair-tick-v bottom"></div>
+          <div id="spiritBar" class="spirit-bar">
+            <span class="spirit-wing"></span>
+            <span class="spirit-gap"></span>
+            <span class="spirit-wing"></span>
+          </div>
+        </div>
+
+        <!-- Timer Countdown Display -->
+        <div id="countdownOverlay" class="countdown-overlay is-hidden" aria-live="assertive">
+          <span id="countdownValue" class="countdown-value">3</span>
+          <span class="countdown-sub">TAP SHUTTER TO CANCEL</span>
+        </div>
+
+        <!-- Ghost Empty State Action -->
+        <div id="ghostPrompt" class="ghost-prompt is-hidden">
+          <button id="ghostPromptImportBtn" class="ghost-import-btn" type="button">
+            IMPORT REFERENCE IMAGE
+          </button>
+          <span class="ghost-sub">LOCAL DEVICE STORAGE · ZERO UPLOAD</span>
+        </div>
+
+        <!-- Camera Error / Permission Diagnostic -->
+        <div id="cameraErrorOverlay" class="camera-error is-hidden">
+          <div class="error-code" id="cameraErrorTitle">SENSOR OFFLINE</div>
+          <div class="error-detail" id="cameraErrorMsg">CAMERA PERMISSION REQUIRED</div>
+          <div class="error-actions">
+            <button id="retryCameraBtn" class="err-btn" type="button">RETRY STREAM</button>
+            <button id="simFeedBtn" class="err-btn is-muted" type="button">TEST PATTERN</button>
+          </div>
+        </div>
+
+        <!-- Shutter Blink Flash -->
+        <div id="shutterFlash" class="shutter-flash" aria-hidden="true"></div>
+      </div>
+
+      <!-- Collapsible Single-Line Director Cue Strip -->
+      <div id="cueStrip" class="cue-strip">
+        <span class="cue-tag" id="cueCode">--</span>
+        <span class="cue-text" id="cueText">SELECT GUIDE ON DIAL TO BEGIN</span>
+      </div>
+
+      <!-- Collapsible Single-Row Secondary Overlay Adjustment HUD -->
+      <section id="overlayHud" class="overlay-hud is-hidden" aria-label="Overlay Adjustments">
+        <button id="hudCollapseBtn" class="adj-collapse-btn" type="button" aria-label="Collapse Adjustments">
+          <span id="hudCollapseIcon">ADJ ▾</span>
+        </button>
+
+        <div id="hudControlsRow" class="adj-controls-row">
+          <label class="adj-opac-wrap" for="opacitySlider">
+            <span class="adj-lbl">OP</span>
+            <input id="opacitySlider" class="adj-slider" type="range" min="10" max="100" step="5" value="75" aria-label="Overlay Opacity">
+            <span id="opacityValue" class="adj-val hud-mono">75%</span>
+          </label>
+
+          <button id="scaleReadoutBtn" class="adj-btn hud-mono" type="button" title="Reset Scale" aria-label="Current Scale">
+            <span id="scaleValue">1.0×</span>
+          </button>
+
+          <button id="flipBtn" class="adj-btn" type="button" aria-label="Horizontal Flip">FLIP</button>
+          <button id="rotateBtn" class="adj-btn hud-mono" type="button" aria-label="Rotate 90 Degrees">
+            <span id="rotateValue">0°</span>
+          </button>
+
+          <button id="ghostImportBtn" class="adj-btn is-hidden" type="button" aria-label="Import Ghost Photo">FILE</button>
+          <button id="ghostEdgeBtn" class="adj-btn is-hidden" type="button" aria-label="Toggle Sobel Edge Outline">EDGE</button>
+
+          <button id="resetTransformBtn" class="adj-btn" type="button" aria-label="Reset Overlay Transform">RST</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM MECHANICAL CONTROL DECK -->
+    <footer id="bottomDeck" class="bottom-deck">
+      <!-- Category Tabs -->
+      <nav id="categoryTabs" class="category-tabs" aria-label="Overlay Categories"></nav>
+
+      <!-- Mechanical Snap Ruler Dial -->
+      <div class="dial-container">
+        <div class="dial-needle" aria-hidden="true"></div>
+        <div id="dialTrack" class="dial-track" role="listbox" aria-label="Overlay Selector"></div>
+      </div>
+
+      <!-- Shutter & Primary Hardware Row -->
+      <div class="shutter-row">
+        <div class="shutter-side left">
+          <button id="clearOverlayBtn" class="deck-btn" type="button" aria-label="Clear Active Overlay">
+            <span id="activeGuideCode" class="hud-mono">--</span>
+            <span class="deck-sub" id="clearOverlaySub">NONE</span>
+          </button>
+        </div>
+
+        <div class="shutter-center">
+          <button id="shutterBtn" class="shutter-btn" type="button" aria-label="Capture Photo">
+            <span class="shutter-inner"></span>
+          </button>
+        </div>
+
+        <div class="shutter-side right">
+          <button id="flipCameraBtn" class="deck-btn" type="button" aria-label="Switch Front or Rear Camera">
+            <svg class="hud-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <path d="M3 6A5 5 0 0 1 12.5 4M13 10A5 5 0 0 1 3.5 12" fill="none" stroke="currentColor" stroke-width="1.25"/>
+              <path d="M10.5 4H13V1.5M5.5 12H3V14.5" fill="none" stroke="currentColor" stroke-width="1.25"/>
+            </svg>
+            <span id="cameraFacingLabel" class="hud-mono">REAR</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Hidden File Input for Ghost Reference Import -->
+    <input id="ghostFileInput" type="file" accept="image/*" class="sr-only" aria-hidden="true">
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

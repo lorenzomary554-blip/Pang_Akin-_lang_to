@@ -1,0 +1,871 @@
+/* ==========================================================================
+   PoseFrame Pro — Hardware Viewfinder Stylesheet
+   Strict Leica / Halide / Teenage Engineering Aesthetic
+   Zero gradients, zero box-shadow, zero backdrop-blur, zero rounded cards.
+   ========================================================================== */
+
+:root {
+  --bg-void: #000000;
+  --bg-panel: #0E0E10;
+  --border-hairline: #242427;
+  --text-active: #F4F4F5;
+  --text-muted: #71717A;
+  --accent-orange: #FF5500;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --top-hud-h: 30px;
+  --tabs-h: 20px;
+  --dial-h: 26px;
+  --shutter-row-h: 44px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--text-active);
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.hud-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- APP SHELL ---------- */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background-color: var(--bg-void);
+  overflow: hidden;
+}
+
+/* ---------- TOP HARDWARE HUD ---------- */
+.top-hud {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  height: calc(var(--top-hud-h) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background-color: var(--bg-panel);
+  border-bottom: 1px solid var(--border-hairline);
+  z-index: 20;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0 4px;
+  min-width: 0;
+}
+
+.hud-btn:last-child {
+  border-right: none;
+}
+
+.hud-btn.is-active {
+  color: var(--text-active);
+}
+
+.hud-btn.is-accent {
+  color: var(--accent-orange);
+}
+
+.hud-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.hud-icon {
+  flex-shrink: 0;
+}
+
+.hud-dot {
+  width: 4px;
+  height: 4px;
+  background-color: var(--accent-orange);
+}
+
+.level-pip {
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--text-muted);
+}
+
+.hud-btn.is-level-locked {
+  color: var(--accent-orange);
+}
+
+.hud-btn.is-level-locked .level-pip {
+  background-color: var(--accent-orange);
+  border-color: var(--accent-orange);
+}
+
+/* ---------- VIEWFINDER STAGE (>=85% OF VIEWPORT) ---------- */
+.viewfinder-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-void);
+  overflow: hidden;
+  container-type: size;
+  touch-action: none;
+}
+
+.camera-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-color: var(--bg-void);
+  z-index: 1;
+}
+
+.camera-video.is-mirrored {
+  transform: scaleX(-1);
+}
+
+/* Aspect-Ratio Crop Frame */
+.aspect-frame {
+  --frame-ar: 0.75;
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--frame-ar)));
+  height: min(100cqh, calc(100cqw / var(--frame-ar)));
+  border: 1px solid var(--border-hairline);
+  outline: 100vmax solid var(--bg-void);
+  z-index: 2;
+  overflow: hidden;
+}
+
+.aspect-frame.ratio-4-3 { --frame-ar: 0.75; }
+.aspect-frame.ratio-16-9 { --frame-ar: 0.5625; }
+.aspect-frame.ratio-239-1 { --frame-ar: 2.39; }
+.aspect-frame.ratio-1-1 { --frame-ar: 1; }
+
+/* Viewfinder Corner Brackets */
+.vf-bracket {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--text-active);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.vf-tl { top: 6px; left: 6px; border-top-width: 1px; border-left-width: 1px; }
+.vf-tr { top: 6px; right: 6px; border-top-width: 1px; border-right-width: 1px; }
+.vf-bl { bottom: 6px; left: 6px; border-bottom-width: 1px; border-left-width: 1px; }
+.vf-br { bottom: 6px; right: 6px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Interactive Overlay Viewport */
+.overlay-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.overlay-transform {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.svg-overlay-host {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-active);
+}
+
+.svg-overlay-host svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.svg-overlay-host svg * {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.25;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svg-overlay-host svg text {
+  stroke: none;
+  fill: currentColor;
+}
+
+.ghost-image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Razor-Thin Crosshair & Spirit Horizon Level */
+.horizon-level {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.crosshair-tick-h {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 1px;
+  background-color: var(--text-muted);
+  transform: translateY(-50%);
+}
+
+.crosshair-tick-h.left { left: 0; }
+.crosshair-tick-h.right { right: 0; }
+
+.crosshair-tick-v {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 8px;
+  background-color: var(--text-muted);
+  transform: translateX(-50%);
+}
+
+.crosshair-tick-v.top { top: 0; }
+.crosshair-tick-v.bottom { bottom: 0; }
+
+.spirit-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transform-origin: center center;
+}
+
+.spirit-wing {
+  width: 21px;
+  height: 1px;
+  background-color: var(--text-active);
+}
+
+.spirit-gap {
+  width: 12px;
+  height: 1px;
+}
+
+.horizon-level.is-locked .spirit-wing {
+  background-color: var(--accent-orange);
+}
+
+/* Timer Countdown */
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.countdown-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent-orange);
+}
+
+.countdown-sub {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-active);
+  text-transform: uppercase;
+}
+
+/* Ghost Empty Prompt */
+.ghost-prompt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 8;
+}
+
+.ghost-import-btn {
+  background-color: var(--bg-panel);
+  color: var(--text-active);
+  border: 1px solid var(--border-hairline);
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ghost-import-btn:active {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+}
+
+.ghost-sub {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Camera Error Diagnostic */
+.camera-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--bg-void);
+  z-index: 11;
+  padding: 16px;
+  text-align: center;
+}
+
+.error-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--accent-orange);
+  text-transform: uppercase;
+}
+
+.error-detail {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  max-width: 260px;
+}
+
+.error-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.err-btn {
+  background-color: var(--bg-panel);
+  color: var(--text-active);
+  border: 1px solid var(--border-hairline);
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.err-btn.is-muted {
+  color: var(--text-muted);
+}
+
+/* Shutter Flash */
+.shutter-flash {
+  position: absolute;
+  inset: 0;
+  background-color: var(--text-active);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.shutter-flash.is-flashing {
+  animation: hardware-blink 120ms steps(2, end);
+}
+
+@keyframes hardware-blink {
+  0% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+
+/* Collapsible Single-Line Director Cue Strip */
+.cue-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  background-color: var(--bg-panel);
+  border-bottom: 1px solid var(--border-hairline);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.cue-tag {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  color: var(--accent-orange);
+  letter-spacing: 0.1em;
+}
+
+.cue-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-active);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Collapsible Single-Row Secondary Overlay Adjustment HUD */
+.overlay-hud {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.adj-collapse-btn {
+  pointer-events: auto;
+  height: 18px;
+  padding: 0 8px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  border-bottom: none;
+  border-right: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.adj-controls-row {
+  pointer-events: auto;
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: stretch;
+  background-color: var(--bg-panel);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.overlay-hud.is-collapsed .adj-controls-row {
+  display: none;
+}
+
+.adj-opac-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.adj-lbl {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.adj-val {
+  font-size: 10px;
+  color: var(--text-active);
+  min-width: 30px;
+  text-align: right;
+}
+
+.adj-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 44px;
+  height: 1px;
+  background: var(--border-hairline);
+  outline: none;
+}
+
+.adj-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 14px;
+  background: var(--text-active);
+  border: 1px solid var(--bg-void);
+  cursor: pointer;
+}
+
+.adj-slider::-moz-range-thumb {
+  width: 8px;
+  height: 14px;
+  background: var(--text-active);
+  border: 1px solid var(--bg-void);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.adj-btn {
+  flex: 0 0 auto;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0 7px;
+  cursor: pointer;
+}
+
+.adj-btn:last-child {
+  border-right: none;
+}
+
+.adj-btn.is-active {
+  color: var(--accent-orange);
+}
+
+/* ---------- BOTTOM MECHANICAL CONTROL DECK ---------- */
+.bottom-deck {
+  flex: 0 0 auto;
+  background-color: var(--bg-panel);
+  border-top: 1px solid var(--border-hairline);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 20;
+}
+
+/* Category Tabs */
+.category-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--tabs-h);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.cat-tab {
+  position: relative;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cat-tab:last-child {
+  border-right: none;
+}
+
+.cat-tab.is-active {
+  color: var(--text-active);
+}
+
+.cat-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--accent-orange);
+}
+
+/* Mechanical Tick-Mark Ruler Dial */
+.dial-container {
+  position: relative;
+  height: var(--dial-h);
+  background-color: var(--bg-void);
+  border-bottom: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.dial-needle {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--accent-orange);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.dial-needle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-top: 4px solid var(--accent-orange);
+}
+
+.dial-track {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-inline: calc(50% - 48px);
+}
+
+.dial-track::-webkit-scrollbar {
+  display: none;
+}
+
+.dial-item {
+  flex: 0 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.dial-item-label {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 92px;
+}
+
+.dial-item.is-selected .dial-item-label {
+  color: var(--text-active);
+}
+
+.dial-ticks {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 6px;
+  height: 7px;
+}
+
+.dial-tick {
+  width: 1px;
+  height: 3px;
+  background-color: var(--border-hairline);
+}
+
+.dial-tick.major {
+  height: 6px;
+  background-color: var(--text-muted);
+}
+
+.dial-item.is-selected .dial-tick.major {
+  background-color: var(--accent-orange);
+}
+
+/* Shutter & Hardware Row */
+.shutter-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--shutter-row-h);
+  padding: 0 12px;
+  background-color: var(--bg-panel);
+}
+
+.shutter-side {
+  display: flex;
+  align-items: center;
+}
+
+.shutter-side.left {
+  justify-content: flex-start;
+}
+
+.shutter-side.right {
+  justify-content: flex-end;
+}
+
+.deck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+
+.deck-btn.is-active {
+  color: var(--text-active);
+}
+
+.deck-sub {
+  color: var(--text-muted);
+}
+
+.deck-btn.is-active .deck-sub {
+  color: var(--accent-orange);
+}
+
+/* Two-Ring Physical Shutter Button */
+.shutter-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shutter-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--text-active);
+  background: transparent;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shutter-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--text-active);
+  transition: transform 80ms linear, background-color 80ms linear;
+}
+
+.shutter-btn:active .shutter-inner {
+  transform: scale(0.84);
+}
+
+.shutter-btn.is-armed {
+  border-color: var(--accent-orange);
+}
+
+.shutter-btn.is-armed .shutter-inner {
+  background-color: var(--accent-orange);
+}
